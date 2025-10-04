@@ -26,7 +26,7 @@ pipeline {
 		
 		stage('Reconfigure') {
 			when {
-				{ ACTION_MODE 'Reconfigure' }
+				ACTION_MODE 'Reconfigure'
 			}
             steps {
 				sh """
