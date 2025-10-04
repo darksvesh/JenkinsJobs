@@ -7,9 +7,7 @@ pipeline {
 		string(name: 'TARGET_IP', defaultValue: '127.0.0.1', description: 'IP целевой машины')
 		
 		string(name: 'TARGET_USER', defaultValue: 'ansibledeploy', description: 'Имя пользователя на целевой машине')
-				
-		string(name: 'SSH_KEY', defaultValue: 'ANSIBLE_SSH_KEY', description: 'SSH ключ')
-		
+						
 		password(name: 'SSH_PW', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
 		
 		password(name: 'BECOME_PW', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
