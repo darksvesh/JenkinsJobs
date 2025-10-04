@@ -12,7 +12,6 @@ pipeline {
 		
 		password(name: 'BECOME_PW', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
 		
-		string(name: 'PLAYBOOK', defaultValue: 'site.yml', description: 'Плейбук')
 	}
   
 	stages {
@@ -45,7 +44,9 @@ pipeline {
 						cd /tmp/AnsiblePlaybooks
 						git clone ${params.PLAYBOOK_REPO} .
 						echo "[install_hosts]" > /tmp/AnsiblePlaybooks/inventory/hosts.ini
+						set +X
 						echo "dockerhost ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}" >> /tmp/AnsiblePlaybooks/inventory/hosts.ini
+						set -X
 					"""
                 }
             }
@@ -59,7 +60,7 @@ pipeline {
                 script {
 					sh """
 						cd /tmp/AnsiblePlaybooks
-						ansible-playbook playbooks/${PLAYBOOK} --extra-vars 'ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}'
+						ansible-playbook playbooks/${PLAYBOOK} 
 					"""                    
                 }
             }
