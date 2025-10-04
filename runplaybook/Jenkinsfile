@@ -30,7 +30,7 @@ pipeline {
 			}
             steps {
 				sh """
-					echo "${params.PLAYBOOK_REPO.url}"
+					echo "${params.PLAYBOOK_REPO}"
 				"""
             }
         }
