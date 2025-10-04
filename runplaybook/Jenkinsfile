@@ -10,9 +10,9 @@ pipeline {
 				
 		string(name: 'SSH_KEY', defaultValue: 'ANSIBLE_SSH_KEY', description: 'SSH ключ')
 		
-		string(name: 'SSH_PW', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
+		password(name: 'SSH_PW', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
 		
-		string(name: 'BECOME_PW', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
+		password(name: 'BECOME_PW', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
 		
 		string(name: 'PLAYBOOK', defaultValue: 'site.yml', description: 'Плейбук')
 	}
