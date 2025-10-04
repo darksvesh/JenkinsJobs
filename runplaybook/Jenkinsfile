@@ -8,9 +8,9 @@ pipeline {
 		
 		string(name: 'TARGET_USER', defaultValue: 'ansibledeploy', description: 'Имя пользователя на целевой машине')
 						
-		password(name: 'SSH_PW', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
+		nonStoredPasswordParam(name: 'SSH_PW', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
 		
-		password(name: 'BECOME_PW', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
+		nonStoredPasswordParam(name: 'BECOME_PW', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
 		
 	}
   
