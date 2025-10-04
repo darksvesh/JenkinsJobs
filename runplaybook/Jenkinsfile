@@ -55,7 +55,7 @@ pipeline {
 		
         stage('Run playbook') {
 			when {
-				not { params.ACTION_MODE 'Reconfigure' }
+				params.ACTION_MODE == 'Run' 
 			}
             steps {
                 script {
