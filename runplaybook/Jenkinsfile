@@ -30,7 +30,7 @@ pipeline {
 			}
             steps {
 				sh """
-					echo "${params.BRANCH}"
+					echo "${params.PLAYBOOK_REPO}"
 				"""
             }
         }
