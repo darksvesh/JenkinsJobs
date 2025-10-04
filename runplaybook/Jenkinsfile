@@ -24,7 +24,21 @@ pipeline {
             }
         }
 		
+		stage('Reconfigure') {
+			when {
+				{ ACTION_MODE 'Reconfigure' }
+			}
+            steps {
+				sh """
+					echo "${params.BRANCH}"
+				"""
+            }
+        }
+		
 		stage('Prepare environment') {
+		    when {
+				not { ACTION_MODE 'Reconfigure' }
+			}
             steps {
                 script {
 					sh """
@@ -33,23 +47,25 @@ pipeline {
 						cd /tmp/AnsiblePlaybooks
 						git pull ${params.BRANCH}
 						echo "[install_hosts]" > /tmp/AnsiblePlaybooks/inventory/hosts.ini
-						echo "" >> /tmp/AnsiblePlaybooks/inventory/hosts.ini
+						echo "dockerhost ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}" >> /tmp/AnsiblePlaybooks/inventory/hosts.ini
 					"""
                 }
             }
         }
 		
         stage('Run playbook') {
+			when {
+				not { ACTION_MODE 'Reconfigure' }
+			}
             steps {
                 script {
 					sh """
 						cd /tmp/
-						ansible ${PLAYBOOK} --extra-vars 'ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}'
+						ansible AnsiblePlaybooks/playbooks/${PLAYBOOK} --extra-vars 'ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}'
 					"""                    
                 }
             }
         }
-
 	}
 
     post {
