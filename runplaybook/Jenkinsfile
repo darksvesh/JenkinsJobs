@@ -60,8 +60,8 @@ pipeline {
             steps {
                 script {
 					sh """
-						cd /tmp/
-						ansible-playbook AnsiblePlaybooks/playbooks/${PLAYBOOK} --extra-vars 'ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}'
+						cd /tmp/AnsiblePlaybooks
+						ansible-playbook playbooks/${PLAYBOOK} --extra-vars 'ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}'
 					"""                    
                 }
             }
