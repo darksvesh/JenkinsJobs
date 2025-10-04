@@ -26,7 +26,7 @@ pipeline {
 		
 		stage('Reconfigure') {
 			when {
-				params.ACTION_MODE == 'Reconfigure'
+				expression { params.ACTION_MODE == 'Reconfigure' }
 			}
             steps {
 				sh """
@@ -37,7 +37,7 @@ pipeline {
 		
 		stage('Prepare environment') {
 		    when {
-				params.ACTION_MODE == 'Run' 
+				expression { params.ACTION_MODE == 'Run' }
 			}
             steps {
                 script {
@@ -55,7 +55,7 @@ pipeline {
 		
         stage('Run playbook') {
 			when {
-				params.ACTION_MODE == 'Run' 
+				expression { params.ACTION_MODE == 'Run' }
 			}
             steps {
                 script {
