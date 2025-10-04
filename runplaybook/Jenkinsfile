@@ -44,9 +44,9 @@ pipeline {
 						cd /tmp/AnsiblePlaybooks
 						git clone ${params.PLAYBOOK_REPO} .
 						echo "[install_hosts]" > /tmp/AnsiblePlaybooks/inventory/hosts.ini
-						set +X
+						set +x
 						echo "dockerhost ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}" >> /tmp/AnsiblePlaybooks/inventory/hosts.ini
-						set -X
+						set -x
 					"""
                 }
             }
