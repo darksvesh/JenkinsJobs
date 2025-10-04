@@ -1,65 +1,71 @@
 pipeline {
-agent any
+	agent any
 
-parameters {
-	string(name: 'TARGET_IP', defaultValue: '127.0.0.1', description: 'IP целевой машины')
-	string(name: 'TARGET_USER', defaultValue: 'ansibledeploy', description: 'Имя пользователя на целевой машине')
-	choice(name: 'AUTH_MODE', choices: ['ssh_key', 'ssh_pass'], description: 'Метод аутентификации')
-	
-	string(name: 'SSH_KEY_CRED_ID', defaultValue: 'ANSIBLE_SSH_KEY', description: 'SSH ключ')
-	string(name: 'SSH_PASS_CRED_ID', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
-	string(name: 'BECOME_PASS_CRED_ID', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
-	string(name: 'PLAYBOOK', defaultValue: 'site.yml', description: 'Плейбук')
-}
+	parameters {
+		string(name: 'TARGET_IP', defaultValue: '127.0.0.1', description: 'IP целевой машины')
+		string(name: 'TARGET_USER', defaultValue: 'ansibledeploy', description: 'Имя пользователя на целевой машине')
+		choice(name: 'AUTH_MODE', choices: ['ssh_key', 'ssh_pass'], description: 'Метод аутентификации')
+		
+		string(name: 'SSH_KEY_CRED_ID', defaultValue: 'ANSIBLE_SSH_KEY', description: 'SSH ключ')
+		string(name: 'SSH_PASS_CRED_ID', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
+		string(name: 'BECOME_PASS_CRED_ID', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
+		string(name: 'PLAYBOOK', defaultValue: 'site.yml', description: 'Плейбук')
+	}
+  
+	stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
 
-environment {
-	// Опционально — можно держать ID в env, но мы читаем их из params
-}
+        stage('Prepare inventory') {
+            steps {
+                script {
+					sh """
+						ls -l
+					"""
+                }
+            }
+        }
 
-stages {
-	stage('Checkout') {
-		steps {
-			checkout scm
-		}
+        stage('Run playbook (ssh_key)') {
+            when {
+                expression { params.AUTH_MODE == 'ssh_key' }
+            }
+            steps {
+                script {
+						sh """
+							ls -l
+						"""
+                    }
+                }
+            }
+        }
+
+        stage('Run playbook (ssh_pass)') {
+            when {
+                expression { params.AUTH_MODE == 'ssh_pass' }
+            }
+            steps {
+                script {
+                    withCredentials([
+                        string(credentialsId: params.SSH_PASS_CRED_ID, variable: 'SSH_PW'),
+                        string(credentialsId: params.BECOME_PASS_CRED_ID, variable: 'BECOME_PW')
+                    ]) {
+						sh """
+							ls -l
+						"""
+                    }
+                }
+            }
+        }
+    
 	}
 
-
-	stage('Prepare inventory') {
-	  steps {
-		script {
-		}
-	  }
-	}
-
-	stage('Run playbook SSH_KEY') {
-	  when {
-		expression { params.AUTH_MODE == 'ssh_key' }
-	  }
-	  steps {
-		script {
-
-		  
-		}
-	  }
-	}
-
-	stage('Run playbook SSH_PASS') {
-	  when {
-		expression { params.AUTH_MODE == 'ssh_pass' }
-	  }
-	  steps {
-		script {
-
-		}
-	  }
-	}
-
-
-}
-
-post {
-	always {
-		sh 'rm -f inventory.ini || true'
-	}
-	}
+    post {
+        always {
+            sh 'rm -f inventory.ini || true'
+        }
+    }
 }
