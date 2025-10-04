@@ -70,8 +70,7 @@ pipeline {
 
     post {
         always {
-			sh 'ech 1'
- //           sh 'rm -rf /tmp/AnsiblePlaybooks || true'
+            sh 'rm -rf /tmp/AnsiblePlaybooks || true'
         }
     }
 }
