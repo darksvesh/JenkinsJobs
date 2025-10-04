@@ -2,13 +2,18 @@ pipeline {
 	agent any
 
 	parameters {
-		string(name: 'TARGET_IP', defaultValue: '127.0.0.1', description: 'IP целевой машины')
-		string(name: 'TARGET_USER', defaultValue: 'ansibledeploy', description: 'Имя пользователя на целевой машине')
-		choice(name: 'AUTH_MODE', choices: ['ssh_key', 'ssh_pass'], description: 'Метод аутентификации')
+		choice(name: 'ACTION_MODE', choices: ['Run', 'Reconfigure'], description: 'Запуск, реконфигурация')
 		
-		string(name: 'SSH_KEY_CRED_ID', defaultValue: 'ANSIBLE_SSH_KEY', description: 'SSH ключ')
-		string(name: 'SSH_PASS_CRED_ID', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
-		string(name: 'BECOME_PASS_CRED_ID', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
+		string(name: 'TARGET_IP', defaultValue: '127.0.0.1', description: 'IP целевой машины')
+		
+		string(name: 'TARGET_USER', defaultValue: 'ansibledeploy', description: 'Имя пользователя на целевой машине')
+				
+		string(name: 'SSH_KEY', defaultValue: 'ANSIBLE_SSH_KEY', description: 'SSH ключ')
+		
+		string(name: 'SSH_PW', defaultValue: 'ANSIBLE_USER_PASS', description: 'SSH пароль')
+		
+		string(name: 'BECOME_PW', defaultValue: 'ANSIBLE_BECOME_PW', description: 'Пароль рута')
+		
 		string(name: 'PLAYBOOK', defaultValue: 'site.yml', description: 'Плейбук')
 	}
   
@@ -18,53 +23,38 @@ pipeline {
                 checkout scm
             }
         }
-
-        stage('Prepare inventory') {
+		
+		stage('Prepare environment') {
             steps {
                 script {
 					sh """
-						ls -l
+						rm -rf /tmp/AnsiblePlaybooks
+						mkdir /tmp/AnsiblePlaybooks
+						cd /tmp/AnsiblePlaybooks
+						git pull ${params.BRANCH}
+						echo "[install_hosts]" > /tmp/AnsiblePlaybooks/inventory/hosts.ini
+						echo "" >> /tmp/AnsiblePlaybooks/inventory/hosts.ini
 					"""
                 }
             }
         }
-
-        stage('Run playbook (ssh_key)') {
-            when {
-                expression { params.AUTH_MODE == 'ssh_key' }
-            }
+		
+        stage('Run playbook') {
             steps {
                 script {
 					sh """
-						ls -l
+						cd /tmp/
+						ansible ${PLAYBOOK} --extra-vars 'ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}'
 					"""                    
                 }
             }
         }
 
-        stage('Run playbook (ssh_pass)') {
-            when {
-                expression { params.AUTH_MODE == 'ssh_pass' }
-            }
-            steps {
-                script {
-                    withCredentials([
-                        string(credentialsId: params.SSH_PASS_CRED_ID, variable: 'SSH_PW'),
-                        string(credentialsId: params.BECOME_PASS_CRED_ID, variable: 'BECOME_PW')
-                    ]) {
-						sh """
-							ls -l
-						"""
-                    }
-                }
-            }
-        }
-    
 	}
 
     post {
         always {
-            sh 'rm -f inventory.ini || true'
+            sh 'rm -rf /tmp/AnsiblePlaybooks || true'
         }
     }
 }
