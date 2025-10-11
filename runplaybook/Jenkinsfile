@@ -44,6 +44,7 @@ pipeline {
 						set +x
 						echo "dockerhost ansible_host=${TARGET_IP} ansible_user=${TARGET_USER} ansible_ssh_pass=${SSH_PW} ansible_become_pass=${BECOME_PW}" >> /tmp/AnsiblePlaybooks/inventory/hosts.ini
 						set -x
+						echo "dockerhost ansible_host=${TARGET_IP} ansible_user=${TARGET_USER}"
 					"""
                 }
             }
@@ -55,10 +56,12 @@ pipeline {
 			}
             steps {
                 script {
-					sh """
-						cd /tmp/AnsiblePlaybooks
-						ansible-playbook playbooks/${PLAYBOOK} --extra-vars "${ANSIBLE_PARAMS}"
-					"""                    
+					    wrap([$class: 'MaskPasswordsBuildWrapper', varPasswordPairs: [[var: 'ANSIBLE_PARAMS', password: "${ANSIBLE_PARAMS}"]]]) {
+							sh """
+								cd /tmp/AnsiblePlaybooks
+								ansible-playbook playbooks/${PLAYBOOK} --extra-vars "${ANSIBLE_PARAMS}"
+							"""
+						}
                 }
             }
         }
