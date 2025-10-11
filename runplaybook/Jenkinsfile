@@ -57,7 +57,7 @@ pipeline {
                 script {
 					sh """
 						cd /tmp/AnsiblePlaybooks
-						ansible-playbook playbooks/${PLAYBOOK} 
+						ansible-playbook playbooks/${PLAYBOOK} --extra-vars "${ANSIBLE_PARAMS}"
 					"""                    
                 }
             }
