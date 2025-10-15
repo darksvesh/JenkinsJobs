@@ -1,15 +1,5 @@
 pipeline {
 	agent any
-
-	parameters {
-		choice(name: 'ACTION_MODE', choices: ['Run', 'Reconfigure'], description: 'Запуск, реконфигурация')
-		
-		string(name: 'TARGET_IP', defaultValue: '127.0.0.1', description: 'IP целевой машины')
-		
-		string(name: 'TARGET_USER', defaultValue: 'ansibledeploy', description: 'Имя пользователя на целевой машине')
-						
-		
-	}
   
 	stages {
         stage('Checkout') {
